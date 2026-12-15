@@ -1,0 +1,99 @@
+
+#First we import the libraries we need, we also put "python3 -m pip install requests beautifulsoup4 pandas lxml" in the terminal
+import requests
+import pandas as pd
+from io import StringIO
+
+
+#We then create an empty list to store the tables from each year
+all_years = []
+
+
+#And identify our group(who is trying to access the page) when requesting information from Wikipedia
+headers = {
+    "User-Agent": "Group 1, Programming exam"
+}
+
+
+#We loop through every year from 1980 to 2025
+#We use 2025 + 1 because Python does not include the last number
+for year in range(1980, 2025 + 1):
+
+    #We create the Wikipedia URL for each year
+    #The f-string replaces {year} with the current year
+    url = f"https://en.wikipedia.org/wiki/Billboard_Year-End_Hot_100_singles_of_{year}"
+
+    #We print the year so we can follow the progress
+    print(f"Reading {year}...")
+
+    #We request the webpage from Wikipedia
+    #Timeout=30 means Python will stop waiting if the server takes too long to respond (max 30 seconds)
+    response = requests.get(url, headers=headers, timeout=30)
+
+    #We check if the webpage was downloaded successfully
+    #Code 200 means the request was successful. If it was unsuccesful code 400 will appear
+    if response.status_code != 200:
+        print(f"Could not read {year}")
+        continue
+
+    #We read the HTML tables containing the word "Artist"
+    #This helps us find the table with the Billboard songs
+    tables = pd.read_html(StringIO(response.text), match="Artist")
+
+    #We select the first matching table
+    df = tables[0]
+
+    #The column names are not always the same for every year
+    #For example, the ranking column can be called "No.", "№" or "Rank"
+    #We rename them to make the column names consistent
+    df = df.rename(
+        columns={
+            "No.": "Rank",
+            "№": "Rank",
+            "Title": "Song Title",
+            "Artist": "Artist(s)"
+        }
+    )
+
+    #We create a new column called Year
+    #This helps us identify which year each song belongs to
+    df["Year"] = year
+
+    #We only keep the four columns we need
+    df = df[["Year", "Rank", "Song Title", "Artist(s)"]]
+
+    #We add this year's table to our list
+    all_years.append(df)
+
+
+#We then combine all yearly tables into one DataFrame
+#ignore_index=True creates a new index starting from 0
+billboard = pd.concat(all_years, ignore_index=True)
+
+
+#DATA CLEANING
+
+# Here we remove duplicate rows
+billboard = billboard.drop_duplicates()
+
+#We remove rows with missing values
+billboard = billboard.dropna()
+
+
+#SAVING THE DATA
+
+#We save the cleaned dataset as a CSV file on our desktop
+billboard.to_csv(
+    "/Users/nureabshirfarah/Desktop/billboard_songs.csv",
+    index=False
+)
+
+
+#LASTLY, WE CHECK THE RESULTS
+
+# We display the first five rows (five is the default setting of .head())
+#This allows us to check if our data looks correct
+print(billboard.head())
+
+#We then check the total number of songs
+print("Total songs:", len(billboard))
