@@ -74,7 +74,7 @@ billboard = billboard.dropna()
 billboard["Rank"] = billboard["Rank"].astype(int)
 
 
-# We also removed the quotation marks (""") around the song titles because they are part of the website's formatting and not the actual song titles. 
+#We also removed the quotation marks (""") around the song titles because they are part of the website's formatting and not the actual song titles. 
 Keeping them would cause Python to add extra quotation marks when writing the data to the CSV 
 file
 billboard["Song Title"] = billboard["Song Title"].str.replace('"','', regex=False)
