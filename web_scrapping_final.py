@@ -31,7 +31,7 @@ for year in range(1980, 2025+1):
     #Timeout=30 means Python will stop waiting if the server takes too long to respond (max 30 seconds)
     response = requests.get(url, headers=headers, timeout=30)
 
-    time.sleep(1.5)  #this is a pause so I don't send too many requests to the server too quickly
+    time.sleep(1.5)  #this is a pause so we don't send too many requests to the server too quickly
 
     #We check if the webpage was downloaded successfully
     #Code 200 means the request was successful. If it was unsuccesful code 400 will appear
@@ -46,16 +46,14 @@ for year in range(1980, 2025+1):
     #We select the first matching table in the Wikipedia page
     first_table = tables[0]
 
-    #The column names are not always the same for every year
-    #For example, the ranking column can be called "No.", "№" or "Rank"
-    #We rename them to make the column names consistent
-    # Rename the three columns
+
+    # We rename the three columns to what we are told in the exam paper
     first_table.columns = ["Rank", "Song Title", "Artist(s)"]
     
-    # Add a column with the year
+    # We add a column with the year
     first_table["Year"] = year
     
-    # Put the columns in the order the exercise asks for
+    # And put them in the order the exam paper asks for
     first_table = first_table[["Year", "Rank", "Song Title", "Artist(s)"]]
 
     #We add this year's table to our list
@@ -72,13 +70,13 @@ billboard = pd.concat(all_years, ignore_index=True)
 #We remove rows with missing values
 billboard = billboard.dropna()
 
-# change Rank from float (1.0) to int (1)
+#We change Rank from float (1.0) to int (1). This way we won't get decimals in the output
 billboard["Rank"] = billboard["Rank"].astype(int)
 
-# remove triple """ sign:
-# A program couldn't tell whether those quotes are part of the title or just the CSV wrapper.
-# The rule is therefore to write each real quote twice, then wrap the whole value:
-# I removed the quotation marks because they're formatting from the web page, not part of the song title
+
+# We also removed the quotation marks (""") around the song titles because they are part of the website's formatting and not the actual song titles. 
+Keeping them would cause Python to add extra quotation marks when writing the data to the CSV 
+file
 billboard["Song Title"] = billboard["Song Title"].str.replace('"','', regex=False)
 
 
